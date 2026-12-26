@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B64DA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="카드모아" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>카드모아 (CardMoa)</title>
+  <style>
+    :root {
+      --blue: #1B64DA;
+      --blue-soft: #EAF2FF;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #191F28;
+      --sub: #6B7684;
+      --line: #ECEFF3;
+      --red: #E53935;
+      --red-soft: #FFEBEE;
+      --green: #0B8A4B;
+      --green-soft: #E6F5EC;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: #E9EDF3; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+      box-shadow: 0 0 32px rgba(0,0,0,0.06);
+    }
+    @media (max-width: 480px) {
+      html, body { background: var(--bg); }
+      .app-shell { box-shadow: none; }
+    }
+    .header { padding: 18px 16px 8px; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: var(--sub); }
+    .hero {
+      margin: 8px 16px 12px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #1B64DA, #3A82F7);
+      color: #fff;
+    }
+    .hero-label { font-size: 12px; opacity: 0.88; font-weight: 500; }
+    .hero-value { font-size: 22px; font-weight: 800; margin-top: 6px; letter-spacing: -0.3px; }
+    .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .pill { background: rgba(255,255,255,0.16); border-radius: 12px; padding: 9px 6px; text-align: center; }
+    .pill.urgent { background: rgba(229,57,53,0.92); }
+    .pill .k { font-size: 11px; opacity: 0.88; }
+    .pill .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .search-wrap { padding: 0 16px; }
+    .search {
+      width: 100%; border: 1px solid #E5E8EC; background: #fff; border-radius: 14px;
+      padding: 11px 14px; font-size: 14px; color: var(--text); outline: none;
+    }
+    .search:focus { border-color: var(--blue); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; border: 1px solid #E0E5EB; background: #fff; color: var(--sub);
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .chip.cat.active { background: var(--text); border-color: var(--text); color: #fff; }
+    .list-meta { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 6px; font-size: 13px; }
+    .list-meta select { border: none; background: transparent; font-weight: 700; font-size: 13px; color: var(--text); cursor: pointer; outline: none; }
+    .list { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px; cursor: pointer;
+    }
+    .card.urgent { border-color: rgba(229,57,53,0.45); }
+    .badges { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
+    .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+    .bookmark-btn { margin-left: auto; border: none; background: transparent; font-size: 17px; cursor: pointer; padding: 2px 4px; }
+    .card-title { font-size: 16px; font-weight: 700; line-height: 1.35; }
+    .card-title.done { color: var(--sub); }
+    .card-summary { font-size: 13px; color: var(--sub); line-height: 1.4; margin-top: 4px; }
+    .card-meta { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12px; color: var(--sub); }
+    .reward { color: var(--blue); font-size: 14px; font-weight: 800; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .btn {
+      height: 40px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
+    }
+    .btn-primary { background: var(--blue); color: #fff; border: none; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #D9DFE6; }
+    .btn-outline.done { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+    .fab {
+      position: fixed; right: max(16px, calc(50% - 224px)); bottom: calc(82px + env(safe-area-inset-bottom));
+      width: 54px; height: 54px; border-radius: 16px; border: none; background: var(--blue); color: #fff;
+      font-size: 26px; font-weight: 600; box-shadow: 0 6px 20px rgba(27,100,218,0.35); cursor: pointer; z-index: 15;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .tab-btn {
+      border: none; background: transparent; padding: 12px 4px; font-size: 12px; font-weight: 600;
+      color: var(--sub); border-bottom: 2px solid transparent; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 700; }
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 480px;
+      background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom); z-index: 20;
+    }
+    .nav-btn {
+      border: none; background: transparent; padding: 10px 4px 12px; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; color: var(--sub); font-weight: 500; cursor: pointer; position: relative;
+    }
+    .nav-btn .ico { padding: 3px 16px; border-radius: 999px; font-size: 17px; position: relative; }
+    .nav-btn.active { color: var(--blue); font-weight: 700; }
+    .nav-btn.active .ico { background: var(--blue-soft); }
+    .nav-badge {
+      position: absolute; top: -2px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .overlay.show { display: flex; }
+    .overlay.center { align-items: center; padding: 16px; }
+    .sheet {
+      width: 100%; max-width: 480px; background: #fff; border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(28px + env(safe-area-inset-bottom)); max-height: 86vh; overflow-y: auto;
+    }
+    .modal { width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 20px; max-height: 88vh; overflow-y: auto; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid #D9DFE6; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: inherit;
+    }
+    .issuer-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .issuer-pill {
+      padding: 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; border: 1px solid var(--line);
+      background: #F6F7F9; color: var(--text); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .info-box { background: var(--blue-soft); color: var(--blue); border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.5; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: rgba(25,31,40,0.92); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; z-index: 60; display: none; white-space: nowrap;
+    }
+    .empty { text-align: center; padding: 52px 20px; color: var(--sub); font-size: 13px; }
+    .empty b { display: block; font-size: 16px; color: var(--text); margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main id="app"></main>
+    <button id="fabAdd" class="fab" onclick="openAddModal()" title="혜택 추가">+</button>
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav0" onclick="switchTab(0)">
+        <span class="ico">🏠</span><span>혜택 홈</span>
+      </button>
+      <button class="nav-btn" id="nav1" onclick="switchTab(1)">
+        <span class="ico">📥<span id="pushBadge" class="nav-badge" style="display:none"></span></span>
+        <span>응모함·알림</span>
+      </button>
+      <button class="nav-btn" id="nav2" onclick="switchTab(2)">
+        <span class="ico">💳</span><span>내 카드·설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="detailOverlay" class="overlay" onclick="if(event.target===this) closeDetail()">
+    <div id="detailSheet" class="sheet"></div>
+  </div>
+
+  <div id="addOverlay" class="overlay center" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:18px;">새 혜택 직접 추가</h3>
+        <button onclick="closeAddModal()" style="border:none;background:transparent;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div class="field"><label>카드사</label><select id="addIssuer"></select></div>
+      <div class="field"><label>카테고리</label><select id="addCategory"></select></div>
+      <div class="field"><label>혜택 제목 *</label><input id="addTitle" placeholder="예: 편의점 3천 원 캐시백" /></div>
+      <div class="field"><label>혜택 금액/내용</label><input id="addReward" placeholder="예: 최대 5,000원 캐시백" /></div>
+      <div class="field"><label>요약 메모</label><textarea id="addSummary" rows="2" placeholder="조건이나 결제처를 적어두세요"></textarea></div>
+      <div class="field"><label>남은 일수 (D-N)</label><input id="addDays" type="number" min="0" max="365" value="7" /></div>
+      <div class="field"><label>이벤트 링크 (선택)</label><input id="addUrl" placeholder="https://..." /></div>
+      <div class="actions" style="margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeAddModal()">취소</button>
+        <button class="btn btn-primary" onclick="submitAdd()">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'cardmoa_web_state_v1';
+
+    const ISSUERS = {
+      SHINHAN: { key:'SHINHAN', name:'신한카드', short:'신한', app:'신한 SOL페이', color:'#0046FF', text:'#0046FF', soft:'#EBF1FF', url:'https://www.shinhancard.com/pconts/html/benefit/event/main.html' },
+      HYUNDAI: { key:'HYUNDAI', name:'현대카드', short:'현대', app:'현대카드', color:'#1A1A1A', text:'#1A1A1A', soft:'#F0F0F2', url:'https://www.hyundaicard.com/cpb/ev/CPBEV0101_01.hc' },
+      SAMSUNG: { key:'SAMSUNG', name:'삼성카드', short:'삼성', app:'삼성카드', color:'#1428A0', text:'#1428A0', soft:'#ECEDF9', url:'https://www.samsungcard.com/personal/event/ing/UHPPBE1401M0.jsp' },
+      KB:      { key:'KB',      name:'KB국민카드', short:'KB국민', app:'KB Pay', color:'#FFB300', text:'#9C6D00', soft:'#FFF8E1', url:'https://card.kbcard.com/BON/DVIEW/HBBMCXCRVNEC0001' },
+      LOTTE:   { key:'LOTTE',   name:'롯데카드', short:'롯데', app:'디지로카', color:'#D9261C', text:'#D9261C', soft:'#FCECEC', url:'https://www.lottecard.co.kr/app/LPBNFGA_V100.lc' },
+      HANA:    { key:'HANA',    name:'하나카드', short:'하나', app:'하나페이', color:'#008485', text:'#008485', soft:'#E6F4F4', url:'https://www.hanacard.co.kr/OPI41000000D.web' },
+      WOORI:   { key:'WOORI',   name:'우리카드', short:'우리', app:'우리WON카드', color:'#0067AC', text:'#0067AC', soft:'#E8F2FA', url:'https://pc.wooricard.com/dcpc/yh1/bnf/bnf02/prgevnt/H1BNF202S00.do' },
+      NH:      { key:'NH',      name:'NH농협카드', short:'NH농협', app:'NH pay', color:'#00A651', text:'#00A651', soft:'#E8F7EF', url:'https://card.nonghyup.com/IpCc0101R.act' },
+      BC:      { key:'BC',      name:'BC카드', short:'BC', app:'페이북', color:'#E53935', text:'#E53935', soft:'#FDECEC', url:'https://www.bccard.com/app/card/evntPgrsActn.do' },
+    };
+
+    const CATS = [
+      { key:'CASHBACK', label:'캐시백' },
+      { key:'DISCOUNT', label:'할인' },
+      { key:'POINT', label:'포인트' },
+      { key:'RAFFLE', label:'추첨' },
+      { key:'SUBSCRIPTION', label:'생활/구독' },
+      { key:'TRAVEL', label:'여행/항공' },
+    ];
+    const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.key, c.label]));
+
+    const DEFAULT_BENEFITS = () => [
+      { id:'shinhan_1', issuer:'SHINHAN', title:'스타벅스·편의점 50% 캐시백', summary:'응모 후 스타벅스 및 CU·GS25 결제 시 최대 1만 원 캐시백', detail:'신한카드 개인 신용카드 회원 대상 연말 감사 이벤트입니다. 응모 완료 후 기간 내 대상 가맹점에서 누적 2만 원 이상 결제하면 결제 금액의 50%(최대 1만 원)가 결제일에 캐시백됩니다.', category:'CASHBACK', rewardText:'최대 10,000원 캐시백', rewardValueKrw:10000, daysLeft:2, conditions:['반드시 이벤트 페이지에서 먼저 응모하기 완료','대상 가맹점: 스타벅스, CU, GS25, 세븐일레븐','법인/체크/선불카드 및 간편결제 일부 제외'], source:'공식 이벤트', isApplied:false, isBookmarked:true, eventUrl:ISSUERS.SHINHAN.url },
+      { id:'hyundai_1', issuer:'HYUNDAI', title:'배달앱·온라인쇼핑 15% M포인트 적립', summary:'배달의민족·쿠팡 결제 시 최대 2만 M포인트 추가 적립', detail:'현대카드 M 계열 및 제휴카드 회원 대상 스페셜 적립 혜택입니다. 이벤트 응모 후 대상 업종에서 합산 10만 원 이상 이용 시 15% 추가 적립 혜택을 받을 수 있습니다.', category:'POINT', rewardText:'최대 20,000 M포인트', rewardValueKrw:20000, daysLeft:5, conditions:['현대카드 앱 내 이벤트 응모 필수','합산 10만 원 이상 결제 시 자동 적용'], source:'공식 이벤트', isApplied:false, isBookmarked:false, eventUrl:ISSUERS.HYUNDAI.url },
+      { id:'samsung_1', issuer:'SAMSUNG', title:'링크(LINK) 넷플릭스·유튜브 3,000원 할인', summary:'정기결제 등록 후 LINK 완료 시 매월 3천 원 청구 할인', detail:'삼성카드 LINK(링크)에서 혜택을 선택한 뒤 넷플릭스, 유튜브 프리미엄, 티빙 중 1곳 이상을 자동납부로 등록하면 결제일 할인 혜택이 적용됩니다.', category:'SUBSCRIPTION', rewardText:'월 3,000원 할인', rewardValueKrw:3000, daysLeft:1, conditions:['삼성카드 앱 LINK 탭에서 혜택 추가 필수','신규 정기결제 등록 회원 기준'], source:'공식 이벤트', isApplied:false, isBookmarked:false, eventUrl:ISSUERS.SAMSUNG.url },
+      { id:'kb_1', issuer:'KB', title:'KB Pay 10만 원 이상 결제 시 5천 원 캐시백', summary:'KB Pay 오프라인·온라인 터치결제 누적 이용 고객', detail:'KB Pay로 10만 원 이상 결제한 고객에게 스타샵 포인트리 또는 캐시백 5,000원을 지급합니다. 마감 전 응모 완료 여부를 꼭 확인하세요.', category:'CASHBACK', rewardText:'5,000원 캐시백', rewardValueKrw:5000, daysLeft:0, conditions:['KB Pay 앱 푸시 알림 동의 및 응모 완료','승인 기준 누적 10만 원 이상 결제'], source:'공식 이벤트', isApplied:false, isBookmarked:true, eventUrl:ISSUERS.KB.url },
+      { id:'lotte_1', issuer:'LOTTE', title:'디지로카 주말 마트 7% 즉시 할인', summary:'이마트·롯데마트·홈플러스 주말 10만 원 이상 결제 시', detail:'매주 토·일요일 대형마트 오프라인 매장에서 10만 원 이상 결제 시 최대 1만 원 즉시 할인 쿠폰이 제공됩니다.', category:'DISCOUNT', rewardText:'최대 10,000원 할인', rewardValueKrw:10000, daysLeft:9, conditions:['디지로카 앱 터치/쿠폰함에서 사전 다운로드'], source:'공식 이벤트', isApplied:false, isBookmarked:false, eventUrl:ISSUERS.LOTTE.url },
+      { id:'hana_1', issuer:'HANA', title:'해외여행 결제 수수료 무료 + 3% 적립', summary:'일본·동남아·유럽 현지 결제 시 최대 3만 하나머니', detail:'하나페이 트래블 이벤트에 응모하고 해외 오프라인 가맹점에서 원화 환산 30만 원 이상 결제 시 최대 30,000 하나머니를 적립해 드립니다.', category:'TRAVEL', rewardText:'최대 30,000 하나머니', rewardValueKrw:30000, daysLeft:14, conditions:['출국 전 하나페이 앱에서 사전 응모'], source:'공식 이벤트', isApplied:false, isBookmarked:false, eventUrl:ISSUERS.HANA.url },
+      { id:'woori_1', issuer:'WOORI', title:'아파트 관리비·통신비 자동납부 최대 1.5만 원', summary:'신규 자동납부 신청 후 첫 납부 완료 시 캐시백', detail:'우리카드 개인 신용카드로 아파트 관리비(1만 원) 또는 이동통신요금(5천 원) 자동납부를 신규 신청하면 최대 15,000원 캐시백을 제공합니다.', category:'SUBSCRIPTION', rewardText:'최대 15,000원 캐시백', rewardValueKrw:15000, daysLeft:18, conditions:['최근 6개월 내 동일 항목 이력 없는 고객'], source:'공식 이벤트', isApplied:false, isBookmarked:false, eventUrl:ISSUERS.WOORI.url },
+      { id:'nh_1', issuer:'NH', title:'NH pay 하나로마트·주유 5% 할인', summary:'응모 후 주말 주유·장보기 최대 7,000원 청구 할인', detail:'NH pay 앱에서 마이캐치 혜택을 선택한 뒤 전국 하나로마트 및 GS칼텍스/SK에너지 주유소 결제 시 5% 청구 할인됩니다.', category:'DISCOUNT', rewardText:'최대 7,000원 할인', rewardValueKrw:7000, daysLeft:3, conditions:['NH pay 마이캐치 등록 후 이용'], source:'공식 이벤트', isApplied:false, isBookmarked:false, eventUrl:ISSUERS.NH.url },
+      { id:'bc_1', issuer:'BC', title:'페이북 마이태그 럭키드로우 응모', summary:'100% 당첨 포인트 + 아이패드·항공권 추첨', detail:'페이북 마이태그에서 럭키드로우 태그를 추가하고 1만 원 이상 결제하면 최소 500 포인트부터 경품까지 자동 추첨됩니다.', category:'RAFFLE', rewardText:'최대 50,000원 상당', rewardValueKrw:50000, daysLeft:7, conditions:['페이북 앱 마이태그 사전 등록'], source:'공식 이벤트', isApplied:false, isBookmarked:false, eventUrl:ISSUERS.BC.url },
+    ];
+
+    const DEFAULT_PUSHES = () => [
+      { id:'p1', issuer:'SHINHAN', title:'[신한 SOL페이] 이번 달 마이샵 새 혜택 도착', body:'다이소·이디야커피 결제 시 최대 3,000원 캐시백 이벤트에 지금 응모하세요!', time:'오늘 14:20', added:false },
+      { id:'p2', issuer:'HYUNDAI', title:'[현대카드] 주말 외식 할인 이벤트 안내', body:'응모 완료 후 지정 패밀리레스토랑 결제 시 20% 즉시 할인 혜택을 드립니다.', time:'오늘 11:05', added:false },
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            tab: 0, inboxTab: 0, onlyMyCards: true, activeIssuer: null, activeCategory: null, search: '', sort: 'DEADLINE',
+            selectedIssuers: parsed.selectedIssuers || ['SHINHAN','HYUNDAI','SAMSUNG','KB'],
+            benefits: parsed.benefits || DEFAULT_BENEFITS(),
+            pushes: parsed.pushes || DEFAULT_PUSHES(),
+            reminderEnabled: parsed.reminderEnabled !== false,
+          };
+        }
+      } catch (e) {}
+      return {
+        tab: 0, inboxTab: 0, onlyMyCards: true, activeIssuer: null, activeCategory: null, search: '', sort: 'DEADLINE',
+        selectedIssuers: ['SHINHAN','HYUNDAI','SAMSUNG','KB'],
+        benefits: DEFAULT_BENEFITS(),
+        pushes: DEFAULT_PUSHES(),
+        reminderEnabled: true,
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selectedIssuers: state.selectedIssuers,
+          benefits: state.benefits,
+          pushes: state.pushes,
+          reminderEnabled: state.reminderEnabled,
+        }));
+      } catch (e) {}
+    }
+
+    const state = loadState();
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.style.display = 'none', 1800);
+    }
+
+    function dDay(b) {
+      if (b.isApplied) return '응모 완료';
+      if (b.daysLeft < 0) return '마감';
+      if (b.daysLeft === 0) return 'D-DAY';
+      return 'D-' + b.daysLeft;
+    }
+    function isUrgent(b) { return state.reminderEnabled && !b.isApplied && b.daysLeft >= 0 && b.daysLeft <= 3; }
+
+    function filteredBenefits() {
+      let list = state.benefits.filter(b => {
+        if (state.activeIssuer) return b.issuer === state.activeIssuer;
+        if (state.onlyMyCards && state.selectedIssuers.length) return state.selectedIssuers.includes(b.issuer);
+        return true;
+      });
+      if (state.activeCategory) list = list.filter(b => b.category === state.activeCategory);
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        list = list.filter(b => (b.title + ' ' + b.summary + ' ' + ISSUERS[b.issuer].name + ' ' + CAT_LABEL[b.category]).toLowerCase().includes(q));
+      }
+      if (state.sort === 'REWARD') list.sort((a,b) => (a.isApplied - b.isApplied) || (b.rewardValueKrw - a.rewardValueKrw));
+      else list.sort((a,b) => (a.isApplied - b.isApplied) || (a.daysLeft - b.daysLeft));
+      return list;
+    }
+
+    function cardHtml(b) {
+      const iss = ISSUERS[b.issuer];
+      const urg = isUrgent(b);
+      const dStyle = b.isApplied
+        ? 'background:var(--green-soft);color:var(--green)'
+        : urg ? 'background:var(--red-soft);color:var(--red)' : 'background:#F1F3F6;color:var(--sub)';
+      return `
+        <div class="card ${urg?'urgent':''}" onclick="openDetail('${b.id}')">
+          <div class="badges">
+            <span class="badge" style="background:${iss.soft};color:${iss.text}"><span class="dot" style="background:${iss.color}"></span>${iss.short}</span>
+            <span class="badge" style="${dStyle}">${dDay(b)}</span>
+            ${b.source !== '공식 이벤트' ? `<span class="badge" style="background:var(--blue-soft);color:var(--blue)">${b.source}</span>` : ''}
+            <button class="bookmark-btn" onclick="event.stopPropagation();toggleBookmark('${b.id}')">${b.isBookmarked?'🔖':'🏷️'}</button>
+          </div>
+          <div class="card-title ${b.isApplied?'done':''}">${b.title}</div>
+          <div class="card-summary">${b.summary}</div>
+          <div class="card-meta">
+            <span class="reward">${b.rewardText}</span><span>·</span><span>${CAT_LABEL[b.category]}</span>
+            <span style="margin-left:auto">D-${Math.max(0,b.daysLeft)}</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-outline ${b.isApplied?'done':''}" onclick="event.stopPropagation();toggleApplied('${b.id}')">${b.isApplied?'✓ 응모 완료':'○ 응모 체크'}</button>
+            <a class="btn btn-primary" href="${b.eventUrl || iss.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">응모 페이지 ↗</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const mine = state.selectedIssuers.length ? state.benefits.filter(b => state.selectedIssuers.includes(b.issuer)) : state.benefits;
+      const unapplied = mine.filter(b => !b.isApplied);
+      const urgentCount = mine.filter(isUrgent).length;
+      const total = unapplied.reduce((s,b) => s + (b.rewardValueKrw || 0), 0);
+      const list = filteredBenefits();
+
+      return `
+        <div class="header"><h1>카드모아</h1><p>카드사별 혜택을 한곳에서 확인하고 바로 응모하세요</p></div>
+        <div class="hero">
+          <div class="hero-label">${state.selectedIssuers.length ? `내 카드 ${state.selectedIssuers.length}곳 혜택 현황` : '전체 카드 혜택 현황'}</div>
+          <div class="hero-value">미응모 혜택 최대 ${total.toLocaleString('ko-KR')}원</div>
+          <div class="hero-grid">
+            <div class="pill"><div class="k">진행중</div><div class="v">${mine.length}건</div></div>
+            <div class="pill"><div class="k">미응모</div><div class="v">${unapplied.length}건</div></div>
+            <div class="pill ${urgentCount?'urgent':''}"><div class="k">마감 임박</div><div class="v">${urgentCount}건</div></div>
+          </div>
+        </div>
+        <div class="search-wrap"><input class="search" value="${state.search}" oninput="state.search=this.value;render();" placeholder="🔍 카드사, 가맹점, 혜택 검색" /></div>
+        <div class="chips">
+          <button class="chip ${!state.activeIssuer && state.onlyMyCards?'active':''}" onclick="state.activeIssuer=null;state.onlyMyCards=true;render();">내 카드만</button>
+          <button class="chip ${!state.activeIssuer && !state.onlyMyCards?'active':''}" onclick="state.activeIssuer=null;state.onlyMyCards=false;render();">전체</button>
+          ${Object.values(ISSUERS).map(i => `<button class="chip" style="${state.activeIssuer===i.key?`background:${i.soft};border-color:${i.color};color:${i.text}`:''}" onclick="state.activeIssuer=state.activeIssuer==='${i.key}'?null:'${i.key}';render();">${i.short}</button>`).join('')}
+        </div>
+        <div class="chips">
+          ${CATS.map(c => `<button class="chip cat ${state.activeCategory===c.key?'active':''}" onclick="state.activeCategory=state.activeCategory==='${c.key}'?null:'${c.key}';render();">${c.label}</button>`).join('')}
+        </div>
+        <div class="list-meta">
+          <span style="color:var(--sub);font-weight:600">총 ${list.length}건의 혜택</span>
+          <select onchange="state.sort=this.value;render();">
+            <option value="DEADLINE" ${state.sort==='DEADLINE'?'selected':''}>마감 임박순</option>
+            <option value="REWARD" ${state.sort==='REWARD'?'selected':''}>혜택 큰순</option>
+          </select>
+        </div>
+        <div class="list">${list.length ? list.map(cardHtml).join('') : '<div class="empty"><b>조건에 맞는 혜택이 없어요</b>필터를 해제하거나 내 카드 탭에서 카드사를 추가해 보세요.</div>'}</div>
+      `;
+    }
+
+    function renderInbox() {
+      const saved = state.benefits.filter(b => b.isBookmarked && !b.isApplied);
+      const applied = state.benefits.filter(b => b.isApplied);
+      const unread = state.pushes.filter(p => !p.added).length;
+      let body = '';
+      if (state.inboxTab === 0) body = saved.length ? `<div class="list">${saved.map(cardHtml).join('')}</div>` : '<div class="empty"><b>찜해둔 미응모 혜택이 없어요</b>혜택 카드의 북마크를 눌러 모아보세요.</div>';
+      else if (state.inboxTab === 1) body = applied.length ? `<div class="list">${applied.map(cardHtml).join('')}</div>` : '<div class="empty"><b>아직 응모 완료한 혜택이 없어요</b>응모 체크를 누르면 여기에 모입니다.</div>';
+      else body = `
+        <div class="list">
+          <div class="card" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-size:14px;font-weight:700;">🔔 카드사 푸시 감지함</div>
+              <div style="font-size:12px;color:var(--sub);margin-top:3px;">Android 앱 설치 시 자동 수집되며, 웹에서는 테스트·직접 등록으로 관리합니다.</div>
+            </div>
+            <button class="btn btn-outline" style="height:34px;padding:0 12px;flex-shrink:0;" onclick="simulatePush()">테스트</button>
+          </div>
+          ${state.pushes.map(p => {
+            const iss = ISSUERS[p.issuer];
+            return `
+              <div class="card" style="cursor:default">
+                <div class="badges"><span class="badge" style="background:${iss.soft};color:${iss.text}">${iss.short}</span><span style="margin-left:auto;font-size:11px;color:var(--sub)">${p.time}</span></div>
+                <div class="card-title" style="font-size:14px">${p.title}</div>
+                <div class="card-summary">${p.body}</div>
+                <div style="margin-top:10px">
+                  ${p.added ? `<span class="badge" style="background:var(--green-soft);color:var(--green);padding:6px 10px;">✓ 혜택 피드에 등록됨</span>` : `<button class="btn btn-primary" style="height:36px;padding:0 14px;" onclick="convertPush('${p.id}')">+ 내 혜택 피드에 추가</button>`}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      return `
+        <div class="header"><h1>응모함 · 알림</h1><p>찜해둔 혜택과 푸시로 수집된 이벤트예요</p></div>
+        <div class="tabs">
+          <button class="tab-btn ${state.inboxTab===0?'active':''}" onclick="state.inboxTab=0;render();">찜한 혜택 (${saved.length})</button>
+          <button class="tab-btn ${state.inboxTab===1?'active':''}" onclick="state.inboxTab=1;render();">응모 완료 (${applied.length})</button>
+          <button class="tab-btn ${state.inboxTab===2?'active':''}" onclick="state.inboxTab=2;render();">푸시 감지 (${unread})</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="header"><h1>내 카드 · 설정</h1><p>보유 카드사를 선택하면 해당 혜택만 모아 보여드려요</p></div>
+        <div class="list">
+          <div class="card" style="cursor:default">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <b style="font-size:16px">내 보유 카드사</b>
+              <span style="font-size:12px;font-weight:700;color:var(--blue)">${state.selectedIssuers.length}개 선택됨</span>
+            </div>
+            <div class="issuer-grid">
+              ${Object.values(ISSUERS).map(i => {
+                const on = state.selectedIssuers.includes(i.key);
+                return `<button class="issuer-pill" style="${on?`background:${i.soft};border-color:${i.color};color:${i.text};font-weight:700`:''}" onclick="toggleIssuer('${i.key}')"><span class="dot" style="background:${i.color}"></span>${i.name}${on?' ✓':''}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="cursor:default">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <b style="font-size:15px">마감 임박 강조</b>
+                <div style="font-size:12px;color:var(--sub);margin-top:2px;">D-3 이내 미응모 혜택을 빨간 테두리로 강조</div>
+              </div>
+              <input type="checkbox" style="width:20px;height:20px;accent-color:var(--blue);cursor:pointer" ${state.reminderEnabled?'checked':''} onchange="state.reminderEnabled=this.checked;saveState();render();" />
+            </div>
+          </div>
+
+          <div class="card" style="cursor:default">
+            <div class="info-box">
+              <b>📱 회사 보안 정책(APK 차단) 안내</b><br/>
+              이 웹 버전은 브라우저에서 <b>메뉴 → 홈 화면에 추가</b>를 누르면 APK 설치 없이 앱처럼 바로 사용할 수 있습니다. 선택한 카드와 응모 체크 기록은 현재 기기 브라우저에 자동 저장됩니다.
+            </div>
+            <div style="text-align:right;margin-top:10px;">
+              <button onclick="resetAll()" style="border:none;background:transparent;color:var(--sub);font-size:12px;font-weight:600;cursor:pointer;">샘플 데이터 초기화</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      app.innerHTML = state.tab === 0 ? renderHome() : state.tab === 1 ? renderInbox() : renderSettings();
+      document.getElementById('fabAdd').style.display = state.tab === 0 ? 'block' : 'none';
+      [0,1,2].forEach(i => document.getElementById('nav'+i).classList.toggle('active', state.tab === i));
+      const unread = state.pushes.filter(p => !p.added).length;
+      const badge = document.getElementById('pushBadge');
+      badge.style.display = unread ? 'flex' : 'none';
+      badge.textContent = unread;
+    }
+
+    function switchTab(i) { state.tab = i; render(); window.scrollTo(0,0); }
+    function toggleIssuer(k) {
+      const idx = state.selectedIssuers.indexOf(k);
+      if (idx >= 0) state.selectedIssuers.splice(idx, 1); else state.selectedIssuers.push(k);
+      saveState(); render();
+    }
+    function toggleApplied(id) {
+      const b = state.benefits.find(x => x.id === id);
+      if (!b) return;
+      b.isApplied = !b.isApplied;
+      saveState(); render();
+      showToast(b.isApplied ? '응모 완료로 표시했습니다' : '미응모로 되돌렸습니다');
+    }
+    function toggleBookmark(id) {
+      const b = state.benefits.find(x => x.id === id);
+      if (!b) return;
+      b.isBookmarked = !b.isBookmarked;
+      saveState(); render();
+      showToast(b.isBookmarked ? '응모함에 찜했습니다' : '북마크를 해제했습니다');
+    }
+    function openDetail(id) {
+      const b = state.benefits.find(x => x.id === id);
+      if (!b) return;
+      const iss = ISSUERS[b.issuer];
+      document.getElementById('detailSheet').innerHTML = `
+        <div class="badges">
+          <span class="badge" style="background:${iss.soft};color:${iss.text};padding:5px 10px;font-size:12px;"><span class="dot" style="background:${iss.color}"></span>${iss.name}</span>
+          <span class="badge" style="background:var(--blue-soft);color:var(--blue);padding:5px 10px;font-size:12px;">${dDay(b)}</span>
+          <button onclick="closeDetail()" style="margin-left:auto;border:none;background:transparent;font-size:20px;cursor:pointer;">✕</button>
+        </div>
+        <h2 style="margin:8px 0 10px;font-size:20px;line-height:1.3">${b.title}</h2>
+        <div style="background:var(--blue-soft);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-size:11px;color:var(--sub)">예상 혜택</div><div style="font-size:17px;font-weight:800;color:var(--blue)">${b.rewardText}</div></div>
+          <div style="text-align:right"><div style="font-size:11px;color:var(--sub)">남은 기간</div><div style="font-size:13px;font-weight:700">D-${Math.max(0,b.daysLeft)}</div></div>
+        </div>
+        <p style="font-size:14px;line-height:1.55;margin:14px 0">${b.detail}</p>
+        <div style="border-top:1px solid var(--line);padding-top:12px;margin-bottom:18px;">
+          <b style="font-size:13px">참여 조건 및 유의사항</b>
+          <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--sub);line-height:1.5;">
+            ${(b.conditions||[]).map(c => `<li>${c}</li>`).join('')}
+          </ul>
+        </div>
+        <a class="btn btn-primary" style="width:100%;height:48px;font-size:15px;" href="${b.eventUrl || iss.url}" target="_blank" rel="noopener">${iss.name} 이벤트 페이지 열기 ↗</a>
+        <div class="actions" style="margin-top:10px;">
+          <button class="btn btn-outline ${b.isApplied?'done':''}" onclick="toggleApplied('${b.id}');openDetail('${b.id}')">${b.isApplied?'✓ 응모 완료됨':'○ 응모 완료 체크'}</button>
+          <button class="btn btn-outline" onclick="toggleBookmark('${b.id}');openDetail('${b.id}')">${b.isBookmarked?'🔖 찜 해제':'🏷️ 북마크'}</button>
+        </div>
+      `;
+      document.getElementById('detailOverlay').classList.add('show');
+    }
+    function closeDetail() { document.getElementById('detailOverlay').classList.remove('show'); }
+
+    function openAddModal() {
+      document.getElementById('addIssuer').innerHTML = Object.values(ISSUERS).map(i => `<option value="${i.key}">${i.name}</option>`).join('');
+      document.getElementById('addCategory').innerHTML = CATS.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
+      document.getElementById('addOverlay').classList.add('show');
+    }
+    function closeAddModal() { document.getElementById('addOverlay').classList.remove('show'); }
+    function submitAdd() {
+      const title = document.getElementById('addTitle').value.trim();
+      if (!title) return;
+      const issuer = document.getElementById('addIssuer').value;
+      const category = document.getElementById('addCategory').value;
+      const rewardText = document.getElementById('addReward').value.trim() || '혜택 확인';
+      const summary = document.getElementById('addSummary').value.trim() || `${ISSUERS[issuer].name} ${CAT_LABEL[category]} 이벤트`;
+      const daysLeft = Math.max(0, parseInt(document.getElementById('addDays').value || '7', 10));
+      const eventUrl = document.getElementById('addUrl').value.trim() || ISSUERS[issuer].url;
+      state.benefits.unshift({
+        id:'u_'+Date.now(), issuer, category, title, summary, detail:summary, rewardText,
+        rewardValueKrw: parseInt(rewardText.replace(/[^0-9]/g,''), 10) || 0,
+        daysLeft, conditions:['해당 카드사 앱/이벤트 페이지에서 상세 조건 확인'],
+        source:'직접 추가', isApplied:false, isBookmarked:false, eventUrl
+      });
+      saveState(); closeAddModal(); state.tab = 0; state.onlyMyCards = false; state.activeIssuer = null; render();
+      showToast('새 혜택이 추가되었습니다');
+    }
+
+    function simulatePush() {
+      const pool = [
+        { issuer:'SAMSUNG', title:'[삼성카드] LINK 깜짝 혜택 도착', body:'이번 주말 카페·베이커리 20% 청구할인 링크하고 혜택 받아가세요.' },
+        { issuer:'KB', title:'[KB Pay] 오늘만 응모! 3,000P 적립', body:'KB Pay 결제 전 응모하면 3,000 포인트리 즉시 적립 이벤트 진행 중.' },
+        { issuer:'LOTTE', title:'[디지로카] 쿠폰 도착: 배달앱 3천원 할인', body:'선착순 쿠폰 다운로드 후 2만 원 이상 결제 시 할인 적용됩니다.' },
+      ];
+      const pick = pool[Math.floor(Math.random()*pool.length)];
+      state.pushes.unshift({ id:'p_'+Date.now(), ...pick, time:'방금 전', added:false });
+      saveState(); state.tab = 1; state.inboxTab = 2; render();
+      showToast('테스트 푸시가 감지되었습니다');
+    }
+
+    function convertPush(id) {
+      const p = state.pushes.find(x => x.id === id);
+      if (!p || p.added) return;
+      p.added = true;
+      state.benefits.unshift({
+        id:'b_'+Date.now(), issuer:p.issuer, title:p.title.replace(/^\[[^\]]+]\s*/, ''), summary:p.body, detail:p.body,
+        category: p.body.includes('캐시백')?'CASHBACK':p.body.includes('적립')?'POINT':'DISCOUNT',
+        rewardText:'푸시 감지 혜택', rewardValueKrw:5000, daysLeft:7,
+        conditions:['해당 카드사 앱/이벤트 페이지에서 상세 조건 확인'], source:'푸시 감지',
+        isApplied:false, isBookmarked:false, eventUrl:ISSUERS[p.issuer].url
+      });
+      saveState(); render(); showToast('혜택 피드에 추가되었습니다');
+    }
+
+    function resetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.selectedIssuers = ['SHINHAN','HYUNDAI','SAMSUNG','KB'];
+      state.benefits = DEFAULT_BENEFITS();
+      state.pushes = DEFAULT_PUSHES();
+      state.reminderEnabled = true;
+      state.tab = 0; state.onlyMyCards = true; state.activeIssuer = null; state.activeCategory = null; state.search = '';
+      render(); showToast('샘플 데이터가 초기화되었습니다');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    render();
+  </script>
+</body>
+</html>

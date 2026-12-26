@@ -1,0 +1,18 @@
+{
+  "name": "카드모아 (CardMoa)",
+  "short_name": "카드모아",
+  "description": "국내 카드사 혜택과 이벤트를 한곳에서 확인하고 응모 상태를 관리하는 웹앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#1B64DA",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
