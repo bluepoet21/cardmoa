@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 CardMoa public event aggregator.
-Fetches publicly accessible event pages from Korean card issuers with short
-timeouts and graceful fallback to curated baseline events. Outputs docs/data/events.json.
+Uses verified real deep-link event pages where available, clearly labels
+list-only issuer pages with linkType="list" (never fake-specific titles),
+and extracts real <a href="..."> deep links when crawling live HTML.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import json
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -27,7 +29,7 @@ USER_AGENT = (
 ISSUER_URLS: dict[str, str] = {
     "SHINHAN": "https://www.shinhancard.com/pconts/html/benefit/event/main.html",
     "HYUNDAI": "https://www.hyundaicard.com/cpb/ev/CPBEV0101_01.hc",
-    "SAMSUNG": "https://www.samsungcard.com/personal/event/ing/UHPPBE1401M0.jsp",
+    "SAMSUNG": "https://www.samsungcard.com/personal/event/ing/UHPPBE1401M0.jsp?click=gnb_benefit_event",
     "KB": "https://card.kbcard.com/BON/DVIEW/HBBMCXCRVNEC0001",
     "LOTTE": "https://www.lottecard.co.kr/app/LPBNFGA_V100.lc",
     "HANA": "https://www.hanacard.co.kr/OPI41000000D.web",
@@ -44,154 +46,220 @@ def today_kst() -> dt.date:
     return dt.datetime.now(kst).date()
 
 
-def baseline_events(today: dt.date) -> list[dict[str, Any]]:
+def verified_events(today: dt.date) -> list[dict[str, Any]]:
     def end_in(days: int) -> str:
         return (today + dt.timedelta(days=days)).isoformat()
 
     return [
         {
-            "id": "shinhan_1",
+            "id": "shinhan_2014408",
             "issuer": "SHINHAN",
-            "title": "스타벅스·편의점 50% 캐시백",
-            "summary": "응모 후 스타벅스 및 CU·GS25 결제 시 최대 1만 원 캐시백",
-            "detail": "신한카드 개인 신용카드 회원 대상 이벤트입니다. 응모 완료 후 기간 내 대상 가맹점에서 누적 2만 원 이상 결제하면 결제 금액의 50%(최대 1만 원)가 결제일에 캐시백됩니다.",
-            "category": "CASHBACK",
-            "rewardText": "최대 10,000원 캐시백",
-            "rewardValueKrw": 10000,
-            "endDate": end_in(2),
-            "conditions": [
-                "반드시 이벤트 페이지에서 먼저 응모하기 완료",
-                "대상 가맹점: 스타벅스, CU, GS25, 세븐일레븐",
-                "법인/체크/선불카드 및 간편결제 일부 제외",
-            ],
-            "source": "공식 이벤트",
-            "eventUrl": ISSUER_URLS["SHINHAN"],
-        },
-        {
-            "id": "hyundai_1",
-            "issuer": "HYUNDAI",
-            "title": "배달앱·온라인쇼핑 15% M포인트 적립",
-            "summary": "배달의민족·쿠팡 결제 시 최대 2만 M포인트 추가 적립",
-            "detail": "현대카드 M 계열 및 제휴카드 회원 대상 스페셜 적립 혜택입니다. 이벤트 응모 후 대상 업종에서 합산 10만 원 이상 이용 시 15% 추가 적립 혜택을 받을 수 있습니다.",
+            "title": "포인트 자동 투자하고 최대 10,000P 받기",
+            "summary": "포인트 자동투자 가입 시 3,000P + 매수 체결 시 7,000P 추가 적립",
+            "detail": "신한은행·신한투자증권 제휴계좌 보유고객 대상 이벤트입니다. 포인트 자동투자 가입 시 3,000P, 매수 체결 시 7,000P를 추가 적립해 최대 10,000P를 받을 수 있습니다.",
             "category": "POINT",
-            "rewardText": "최대 20,000 M포인트",
-            "rewardValueKrw": 20000,
-            "endDate": end_in(5),
+            "rewardText": "최대 10,000P 적립",
+            "rewardValueKrw": 10000,
+            "endDate": "2026-12-31",
             "conditions": [
-                "현대카드 앱 내 이벤트 응모 필수",
-                "합산 10만 원 이상 결제 시 자동 적용",
+                "행사기간: 2026.11.16 ~ 2026.12.31",
+                "신한은행, 신한투자증권 제휴계좌 보유고객 (1인 1회)",
+                "상세 페이지 내 [3,000 포인트 받기] 버튼 클릭 필수",
             ],
-            "source": "공식 이벤트",
-            "eventUrl": ISSUER_URLS["HYUNDAI"],
+            "source": "공식 직링크",
+            "linkType": "direct",
+            "eventUrl": "https://www.shinhancard.com/pconts/html/benefit/event/2014408_2239.html",
         },
         {
-            "id": "samsung_1",
-            "issuer": "SAMSUNG",
-            "title": "링크(LINK) 넷플릭스·유튜브 3,000원 할인",
-            "summary": "정기결제 등록 후 LINK 완료 시 매월 3천 원 청구 할인",
-            "detail": "삼성카드 LINK(링크)에서 혜택을 선택한 뒤 넷플릭스, 유튜브 프리미엄, 티빙 중 1곳 이상을 자동납부로 등록하면 결제일 할인 혜택이 적용됩니다.",
-            "category": "SUBSCRIPTION",
-            "rewardText": "월 3,000원 할인",
-            "rewardValueKrw": 3000,
-            "endDate": end_in(1),
+            "id": "shinhan_1234618",
+            "issuer": "SHINHAN",
+            "title": "외항사·해외 숙박·현지 오프라인 외화 결제 이벤트",
+            "summary": "에어비앤비·부킹닷컴·트립닷컴 및 해외 현지 오프라인 외화 결제",
+            "detail": "외항사 공식 홈페이지 항공권, 에어비앤비/부킹닷컴/트립닷컴 숙박 플랫폼, 또는 미국·일본·베트남·싱가포르·홍콩·대만·태국 등 현지 오프라인 외화 결제 대상 이벤트입니다.",
+            "category": "TRAVEL",
+            "rewardText": "해외 외화결제 혜택",
+            "rewardValueKrw": 10000,
+            "endDate": end_in(14),
             "conditions": [
-                "삼성카드 앱 LINK 탭에서 혜택 추가 필수",
-                "신규 정기결제 등록 회원 기준",
+                "외항사 공식홈페이지 외화 결제 또는 대상 숙박 플랫폼 외화 결제",
+                "상세 조건·기간은 연결된 공식 이벤트 페이지에서 확인",
             ],
-            "source": "공식 이벤트",
+            "source": "공식 직링크",
+            "linkType": "direct",
+            "eventUrl": "https://www.shinhancard.com/pconts/html/benefit/event/1234618_2239.html",
+        },
+        {
+            "id": "kb_1002515",
+            "issuer": "KB",
+            "title": "돌아온 해외이용수수료 최대 100만 포인트백!",
+            "summary": "응모 후 해외 승인 원화청구금액의 1.1% 포인트리 지급",
+            "detail": "KB국민카드 해외 승인 건에 대해 총 원화 결제 금액의 1.1%(최대 100만 포인트리)를 포인트백합니다. 응모는 필수이며 응모와 이용 순서는 관계없습니다.",
+            "category": "TRAVEL",
+            "rewardText": "최대 1,000,000P",
+            "rewardValueKrw": 1000000,
+            "endDate": "2027-01-29",
+            "conditions": [
+                "응모 필수 (응모와 이용 순서 무관)",
+                "2027.1.29(금) 이내 매입된 해외 승인 원화청구금액 기준",
+                "카카오페이 등록 이용 등 국내 이용금액 제외",
+            ],
+            "source": "공식 직링크",
+            "linkType": "direct",
+            "eventUrl": "https://card.kbcard.com/BON/DVIEW/HBBMCXCRVNEC0001?mainCC=a&eventNum=1002515",
+        },
+        {
+            "id": "woori_30006317",
+            "issuer": "WOORI",
+            "title": "카드의정석2 SUPER 이용하면 HoteLux Elite 등급 무료",
+            "summary": "카드의정석2 SUPER 고객 대상 HoteLux Elite 등급 혜택",
+            "detail": "우리카드 카드의정석2 SUPER 이용 고객에게 글로벌 럭셔리 호텔 멤버십 HoteLux Elite 등급 혜택을 제공합니다.",
+            "category": "TRAVEL",
+            "rewardText": "HoteLux Elite 무료",
+            "rewardValueKrw": 50000,
+            "endDate": "2027-09-16",
+            "conditions": [
+                "카드의정석2 SUPER 카드 이용 고객 대상",
+                "여신금융협회 심의필 기간: 2026.09.17 ~ 2027.09.16",
+            ],
+            "source": "공식 직링크",
+            "linkType": "direct",
+            "eventUrl": "https://pc.wooricard.com/dcpc/yh1/bnf/bnf02/prgevnt/movePrgEvntDtl.do?evntSrno=30006317",
+        },
+        {
+            "id": "woori_30006533",
+            "issuer": "WOORI",
+            "title": "우리카드 업종별 무이자·부분무이자 할부 종합 안내",
+            "summary": "백화점·병원·항공/여행 2~5개월, 온라인 2~4개월 무이자 할부",
+            "detail": "건당 5만 원 이상 결제 시 업종별 무이자 및 부분무이자 할부 혜택을 제공합니다. (백화점/손해보험/병원/항공 2~5개월, 온라인 2~4개월, 세금/대형마트/학원 2~3개월 등)",
+            "category": "DISCOUNT",
+            "rewardText": "최대 5개월 무이자",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
+            "conditions": [
+                "건당 5만 원 이상 결제 건 적용",
+                "할부개월수 변경 및 분할납부 전환 시 무이자 제외",
+            ],
+            "source": "공식 직링크",
+            "linkType": "direct",
+            "eventUrl": "https://pc.wooricard.com/dcpc/yh1/bnf/bnf02/prgevnt/H1BNF202S01.do?evntSrno=30006533",
+        },
+        {
+            "id": "hyundai_cashback_list",
+            "issuer": "HYUNDAI",
+            "title": "현대카드 진행 중 캐시백 이벤트 모아보기",
+            "summary": "현대카드 공식 이벤트 페이지에서 '캐시백' 필터로 바로 확인",
+            "detail": "현대카드는 개별 이벤트 URL이 동적으로 생성되어 공식 검색 필터(캐시백) 결과 페이지로 바로 연결합니다.",
+            "category": "CASHBACK",
+            "rewardText": "카드사 필터 확인",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
+            "conditions": [
+                "현대카드 공식 사이트 '캐시백' 검색 결과 페이지로 이동합니다",
+            ],
+            "source": "목록 페이지",
+            "linkType": "list",
+            "eventUrl": "https://www.hyundaicard.com/cpb/ev/CPBEV0101_01.hc?searchWord=%EC%BA%90%EC%8B%9C%EB%B0%B1",
+        },
+        {
+            "id": "hyundai_point_list",
+            "issuer": "HYUNDAI",
+            "title": "현대카드 M포인트 사용·적립 이벤트 모아보기",
+            "summary": "현대카드 공식 이벤트 페이지에서 '포인트' 필터로 바로 확인",
+            "detail": "뚜레쥬르·투썸플레이스·노브랜드 버거 등 M포인트 사용/적립 혜택을 현대카드 공식 검색 결과 페이지에서 바로 확인하세요.",
+            "category": "POINT",
+            "rewardText": "M포인트 혜택 확인",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
+            "conditions": [
+                "현대카드 공식 사이트 '포인트' 검색 결과 페이지로 이동합니다",
+            ],
+            "source": "목록 페이지",
+            "linkType": "list",
+            "eventUrl": "https://www.hyundaicard.com/cpb/ev/CPBEV0101_01.hc?searchWord=%ED%8F%AC%EC%9D%B8%ED%8A%B8",
+        },
+        {
+            "id": "samsung_list",
+            "issuer": "SAMSUNG",
+            "title": "삼성카드 진행 중인 이벤트 전체 보기",
+            "summary": "삼성카드 공식 이벤트 목록 페이지로 바로 이동",
+            "detail": "삼성카드는 로그인/앱 환경에 따라 개인화 LINK 혜택을 제공하므로 공식 이벤트 목록 페이지로 연결됩니다.",
+            "category": "DISCOUNT",
+            "rewardText": "공식 목록 확인",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
+            "conditions": [
+                "삼성카드 앱 LINK 또는 공식 이벤트 목록에서 개별 응모",
+            ],
+            "source": "목록 페이지",
+            "linkType": "list",
             "eventUrl": ISSUER_URLS["SAMSUNG"],
         },
         {
-            "id": "kb_1",
-            "issuer": "KB",
-            "title": "KB Pay 10만 원 이상 결제 시 5천 원 캐시백",
-            "summary": "KB Pay 오프라인·온라인 터치결제 누적 이용 고객",
-            "detail": "KB Pay로 10만 원 이상 결제한 고객에게 스타샵 포인트리 또는 캐시백 5,000원을 지급합니다. 마감 전 응모 완료 여부를 꼭 확인하세요.",
-            "category": "CASHBACK",
-            "rewardText": "5,000원 캐시백",
-            "rewardValueKrw": 5000,
-            "endDate": end_in(0),
-            "conditions": [
-                "KB Pay 앱 푸시 알림 동의 및 응모 완료",
-                "승인 기준 누적 10만 원 이상 결제",
-            ],
-            "source": "공식 이벤트",
-            "eventUrl": ISSUER_URLS["KB"],
-        },
-        {
-            "id": "lotte_1",
+            "id": "lotte_list",
             "issuer": "LOTTE",
-            "title": "디지로카 주말 마트 7% 즉시 할인",
-            "summary": "이마트·롯데마트·홈플러스 주말 10만 원 이상 결제 시",
-            "detail": "매주 토·일요일 대형마트 오프라인 매장에서 10만 원 이상 결제 시 최대 1만 원 즉시 할인 쿠폰이 제공됩니다.",
+            "title": "롯데카드(디지로카) 진행 중인 이벤트 보기",
+            "summary": "롯데카드 공식 이벤트 목록 페이지로 바로 이동",
+            "detail": "디지로카 터치/쿠폰 및 공식 이벤트 목록 페이지로 연결됩니다.",
             "category": "DISCOUNT",
-            "rewardText": "최대 10,000원 할인",
-            "rewardValueKrw": 10000,
-            "endDate": end_in(9),
+            "rewardText": "공식 목록 확인",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
             "conditions": [
-                "디지로카 앱 터치/쿠폰함에서 사전 다운로드",
-                "주말(토·일) 오프라인 매장 결제 한정",
+                "디지로카 앱 또는 공식 웹 이벤트 페이지에서 개별 확인",
             ],
-            "source": "공식 이벤트",
+            "source": "목록 페이지",
+            "linkType": "list",
             "eventUrl": ISSUER_URLS["LOTTE"],
         },
         {
-            "id": "hana_1",
+            "id": "hana_list",
             "issuer": "HANA",
-            "title": "해외여행 결제 수수료 무료 + 3% 적립",
-            "summary": "일본·동남아·유럽 현지 결제 시 최대 3만 하나머니",
-            "detail": "하나페이 트래블 이벤트에 응모하고 해외 오프라인 가맹점에서 원화 환산 30만 원 이상 결제 시 최대 30,000 하나머니를 적립해 드립니다.",
+            "title": "하나카드(하나페이) 진행 중인 이벤트 보기",
+            "summary": "하나카드 공식 이벤트/혜택 페이지로 바로 이동",
+            "detail": "하나페이 공식 이벤트 목록에서 트래블/캐시백 이벤트를 확인할 수 있습니다.",
             "category": "TRAVEL",
-            "rewardText": "최대 30,000 하나머니",
-            "rewardValueKrw": 30000,
-            "endDate": end_in(14),
+            "rewardText": "공식 목록 확인",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
             "conditions": [
-                "출국 전 하나페이 앱에서 사전 응모",
-                "해외 현지 통화 결제(DCC 제외)",
+                "하나페이 앱 또는 공식 웹 페이지에서 개별 확인",
             ],
-            "source": "공식 이벤트",
+            "source": "목록 페이지",
+            "linkType": "list",
             "eventUrl": ISSUER_URLS["HANA"],
         },
         {
-            "id": "woori_1",
-            "issuer": "WOORI",
-            "title": "아파트 관리비·통신비 자동납부 최대 1.5만 원",
-            "summary": "신규 자동납부 신청 후 첫 납부 완료 시 캐시백",
-            "detail": "우리카드 개인 신용카드로 아파트 관리비(1만 원) 또는 이동통신요금(5천 원) 자동납부를 신규 신청하면 최대 15,000원 캐시백을 제공합니다.",
-            "category": "SUBSCRIPTION",
-            "rewardText": "최대 15,000원 캐시백",
-            "rewardValueKrw": 15000,
-            "endDate": end_in(18),
-            "conditions": ["최근 6개월 내 동일 항목 이력 없는 고객"],
-            "source": "공식 이벤트",
-            "eventUrl": ISSUER_URLS["WOORI"],
-        },
-        {
-            "id": "nh_1",
+            "id": "nh_list",
             "issuer": "NH",
-            "title": "NH pay 하나로마트·주유 5% 할인",
-            "summary": "응모 후 주말 주유·장보기 최대 7,000원 청구 할인",
-            "detail": "NH pay 앱에서 마이캐치 혜택을 선택한 뒤 전국 하나로마트 및 GS칼텍스/SK에너지 주유소 결제 시 5% 청구 할인됩니다.",
+            "title": "NH농협카드 진행 중인 이벤트 보기",
+            "summary": "NH농협카드 공식 이벤트 목록 페이지로 바로 이동",
+            "detail": "NH pay 마이캐치 및 공식 이벤트 목록 페이지로 연결됩니다.",
             "category": "DISCOUNT",
-            "rewardText": "최대 7,000원 할인",
-            "rewardValueKrw": 7000,
-            "endDate": end_in(3),
-            "conditions": ["NH pay 마이캐치 등록 후 이용"],
-            "source": "공식 이벤트",
+            "rewardText": "공식 목록 확인",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
+            "conditions": [
+                "NH pay 앱 또는 공식 웹 페이지에서 개별 확인",
+            ],
+            "source": "목록 페이지",
+            "linkType": "list",
             "eventUrl": ISSUER_URLS["NH"],
         },
         {
-            "id": "bc_1",
+            "id": "bc_list",
             "issuer": "BC",
-            "title": "페이북 마이태그 럭키드로우 응모",
-            "summary": "100% 당첨 포인트 + 아이패드·항공권 추첨",
-            "detail": "페이북 마이태그에서 럭키드로우 태그를 추가하고 1만 원 이상 결제하면 최소 500 포인트부터 경품까지 자동 추첨됩니다.",
+            "title": "BC카드(페이북) 진행 중인 이벤트 보기",
+            "summary": "BC카드 공식 이벤트 목록 페이지로 바로 이동",
+            "detail": "페이북 마이태그 및 BC카드 공식 이벤트 목록 페이지로 연결됩니다.",
             "category": "RAFFLE",
-            "rewardText": "최대 50,000원 상당",
-            "rewardValueKrw": 50000,
-            "endDate": end_in(7),
-            "conditions": ["페이북 앱 마이태그 사전 등록"],
-            "source": "공식 이벤트",
+            "rewardText": "공식 목록 확인",
+            "rewardValueKrw": 0,
+            "endDate": end_in(30),
+            "conditions": [
+                "페이북 앱 마이태그 또는 공식 웹 페이지에서 개별 확인",
+            ],
+            "source": "목록 페이지",
+            "linkType": "list",
             "eventUrl": ISSUER_URLS["BC"],
         },
     ]
@@ -212,67 +280,87 @@ def guess_category(text: str) -> str:
 
 
 def try_fetch_issuer(issuer: str, url: str, today: dt.date) -> tuple[list[dict[str, Any]], str]:
-    """Attempt lightweight HTML title/link extraction; return ([], reason) if blocked."""
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "ko-KR,ko;q=0.9"})
+    """Extract both real <a href> deep links and clean event titles."""
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": USER_AGENT, "Accept-Language": "ko-KR,ko;q=0.9"},
+    )
     try:
         with urllib.request.urlopen(req, timeout=8) as resp:
-            raw = resp.read(250_000)
+            raw = resp.read(300_000)
             charset = resp.headers.get_content_charset() or "utf-8"
             page = raw.decode(charset, errors="ignore")
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return [], f"fallback ({type(exc).__name__})"
 
-    # Look for anchor text mentioning event/benefit keywords
-    matches = re.findall(r"<a[^>]*>(.*?)</a>", page, flags=re.IGNORECASE | re.DOTALL)
+    # Capture href and inner HTML together so every crawled item links to its exact page
+    matches = re.findall(
+        r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>',
+        page,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
     found: list[dict[str, Any]] = []
-    seen_titles: set[str] = set()
-    for m in matches:
-        clean = re.sub(r"<[^>]+>", " ", m)
+    seen_urls: set[str] = set()
+    for href, inner in matches:
+        href = href.strip()
+        if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+            continue
+        abs_url = urllib.parse.urljoin(url, href)
+        if abs_url == url or abs_url in seen_urls:
+            continue
+
+        clean = re.sub(r"<[^>]+>", " ", inner)
         clean = html.unescape(re.sub(r"\s+", " ", clean)).strip()
         if not (8 <= len(clean) <= 55):
             continue
         if not any(k in clean for k in KEYWORDS):
             continue
-        if clean in seen_titles or clean.startswith(("이벤트", "전체 이벤트", "진행중 이벤트")):
+        if clean.startswith(("이벤트", "전체 이벤트", "진행중 이벤트", "지난 이벤트")):
             continue
-        seen_titles.add(clean)
+
+        seen_urls.add(abs_url)
         found.append(
             {
                 "id": f"auto_{issuer.lower()}_{len(found)+1}",
                 "issuer": issuer,
                 "title": clean,
-                "summary": f"{issuer} 공식 이벤트 페이지에서 자동 수집된 항목입니다.",
-                "detail": "상세 조건과 응모 방법은 카드사 공식 이벤트 페이지에서 확인하세요.",
+                "summary": f"{issuer} 공식 페이지에서 자동 수집된 개별 이벤트 링크입니다.",
+                "detail": "정확한 응모 조건·기간은 연결된 공식 이벤트 상세 페이지에서 확인하세요.",
                 "category": guess_category(clean),
                 "rewardText": "상세 확인",
                 "rewardValueKrw": 0,
                 "endDate": (today + dt.timedelta(days=14)).isoformat(),
-                "conditions": ["카드사 공식 페이지에서 상세 조건 및 기간 확인"],
-                "source": "자동 수집",
-                "eventUrl": url,
+                "conditions": ["카드사 공식 상세 페이지에서 조건 및 마감일 확인"],
+                "source": "자동 직링크",
+                "linkType": "direct",
+                "eventUrl": abs_url,
             }
         )
-        if len(found) >= 2:
+        if len(found) >= 3:
             break
 
     if found:
-        return found, f"live ({len(found)} items)"
-    return [], "fallback (no static HTML items)"
+        return found, f"live ({len(found)} direct links)"
+    return [], "fallback (no static HTML event links)"
 
 
 def main() -> None:
     today = today_kst()
-    events = baseline_events(today)
+    events = verified_events(today)
+    existing_urls = {e["eventUrl"] for e in events}
     sources: dict[str, str] = {}
 
     skip_network = os.environ.get("SKIP_NETWORK") == "1"
     for issuer, url in ISSUER_URLS.items():
         if skip_network:
-            sources[issuer] = "baseline"
+            sources[issuer] = "verified_baseline"
             continue
         live_items, status = try_fetch_issuer(issuer, url, today)
         sources[issuer] = status
-        events.extend(live_items)
+        for item in live_items:
+            if item["eventUrl"] not in existing_urls:
+                existing_urls.add(item["eventUrl"])
+                events.append(item)
 
     kst = dt.timezone(dt.timedelta(hours=9))
     payload = {
