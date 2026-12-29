@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-28T12:45:21+09:00",
-  "totalCount": 16,
+  "updatedAt": "2026-12-29T14:08:45+09:00",
+  "totalCount": 20,
   "sources": {
-    "SHINHAN": "fallback (RemoteDisconnected)",
-    "HYUNDAI": "fallback (URLError)",
+    "SHINHAN": "fallback (no static HTML event links)",
+    "HYUNDAI": "live (1 direct links)",
     "SAMSUNG": "live (1 direct links)",
     "KB": "fallback (no static HTML event links)",
     "LOTTE": "fallback (no static HTML event links)",
-    "HANA": "fallback (URLError)",
-    "WOORI": "fallback (URLError)",
-    "NH": "fallback (URLError)",
+    "HANA": "fallback (no static HTML event links)",
+    "WOORI": "live (3 direct links)",
+    "NH": "fallback (HTTPError)",
     "BC": "live (3 direct links)"
   },
   "events": [
@@ -41,7 +41,7 @@
       "category": "TRAVEL",
       "rewardText": "해외 외화결제 혜택",
       "rewardValueKrw": 10000,
-      "endDate": "2027-01-11",
+      "endDate": "2027-01-12",
       "conditions": [
         "외항사 공식홈페이지 외화 결제 또는 대상 숙박 플랫폼 외화 결제",
         "상세 조건·기간은 연결된 공식 이벤트 페이지에서 확인"
@@ -96,7 +96,7 @@
       "category": "DISCOUNT",
       "rewardText": "최대 5개월 무이자",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "건당 5만 원 이상 결제 건 적용",
         "할부개월수 변경 및 분할납부 전환 시 무이자 제외"
@@ -114,7 +114,7 @@
       "category": "CASHBACK",
       "rewardText": "카드사 필터 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "현대카드 공식 사이트 '캐시백' 검색 결과 페이지로 이동합니다"
       ],
@@ -131,7 +131,7 @@
       "category": "POINT",
       "rewardText": "M포인트 혜택 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "현대카드 공식 사이트 '포인트' 검색 결과 페이지로 이동합니다"
       ],
@@ -148,7 +148,7 @@
       "category": "DISCOUNT",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "삼성카드 앱 LINK 또는 공식 이벤트 목록에서 개별 응모"
       ],
@@ -165,7 +165,7 @@
       "category": "DISCOUNT",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "디지로카 앱 또는 공식 웹 이벤트 페이지에서 개별 확인"
       ],
@@ -182,7 +182,7 @@
       "category": "TRAVEL",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "하나페이 앱 또는 공식 웹 페이지에서 개별 확인"
       ],
@@ -199,7 +199,7 @@
       "category": "DISCOUNT",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "NH pay 앱 또는 공식 웹 페이지에서 개별 확인"
       ],
@@ -216,13 +216,30 @@
       "category": "RAFFLE",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-27",
+      "endDate": "2027-01-28",
       "conditions": [
         "페이북 앱 마이태그 또는 공식 웹 페이지에서 개별 확인"
       ],
       "source": "목록 페이지",
       "linkType": "list",
       "eventUrl": "https://www.bccard.com/app/card/evntPgrsActn.do"
+    },
+    {
+      "id": "auto_hyundai_1",
+      "issuer": "HYUNDAI",
+      "title": "2022년 이전 이벤트 보기",
+      "summary": "HYUNDAI 공식 페이지에서 자동 수집된 개별 이벤트 링크입니다.",
+      "detail": "정확한 응모 조건·기간은 연결된 공식 이벤트 상세 페이지에서 확인하세요.",
+      "category": "DISCOUNT",
+      "rewardText": "상세 확인",
+      "rewardValueKrw": 0,
+      "endDate": "2027-01-12",
+      "conditions": [
+        "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
+      ],
+      "source": "자동 직링크",
+      "linkType": "direct",
+      "eventUrl": "https://www.hyundaicard.com/cpb/ev/CPBEV0101_05.hc"
     },
     {
       "id": "auto_samsung_1",
@@ -233,13 +250,64 @@
       "category": "DISCOUNT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-11",
+      "endDate": "2027-01-12",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
       "source": "자동 직링크",
       "linkType": "direct",
       "eventUrl": "https://www.monimo.com/monimo/homepage/main/PGIFPCCHomepageMainIndex001"
+    },
+    {
+      "id": "auto_woori_1",
+      "issuer": "WOORI",
+      "title": "카드의정석 시즌 2는 1.2% 할인이 기본! 자세히보기",
+      "summary": "WOORI 공식 페이지에서 자동 수집된 개별 이벤트 링크입니다.",
+      "detail": "정확한 응모 조건·기간은 연결된 공식 이벤트 상세 페이지에서 확인하세요.",
+      "category": "DISCOUNT",
+      "rewardText": "상세 확인",
+      "rewardValueKrw": 0,
+      "endDate": "2027-01-12",
+      "conditions": [
+        "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
+      ],
+      "source": "자동 직링크",
+      "linkType": "direct",
+      "eventUrl": "https://pc.wooricard.com/dcpc/yh1/crd/crd01/H1CRD101S02.do?cdPrdCd=102997"
+    },
+    {
+      "id": "auto_woori_2",
+      "issuer": "WOORI",
+      "title": "혜택정보(마케팅) 수신동의",
+      "summary": "WOORI 공식 페이지에서 자동 수집된 개별 이벤트 링크입니다.",
+      "detail": "정확한 응모 조건·기간은 연결된 공식 이벤트 상세 페이지에서 확인하세요.",
+      "category": "DISCOUNT",
+      "rewardText": "상세 확인",
+      "rewardValueKrw": 0,
+      "endDate": "2027-01-12",
+      "conditions": [
+        "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
+      ],
+      "source": "자동 직링크",
+      "linkType": "direct",
+      "eventUrl": "https://pc.wooricard.com/dcpc/yh1/mcd/mcd09/bnfinfrcvagr/H1MCD309S43.do"
+    },
+    {
+      "id": "auto_woori_3",
+      "issuer": "WOORI",
+      "title": "포인트 전환/입금",
+      "summary": "WOORI 공식 페이지에서 자동 수집된 개별 이벤트 링크입니다.",
+      "detail": "정확한 응모 조건·기간은 연결된 공식 이벤트 상세 페이지에서 확인하세요.",
+      "category": "POINT",
+      "rewardText": "상세 확인",
+      "rewardValueKrw": 0,
+      "endDate": "2027-01-12",
+      "conditions": [
+        "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
+      ],
+      "source": "자동 직링크",
+      "linkType": "direct",
+      "eventUrl": "https://pc.wooricard.com/dcpc/yh1/bnf/bnf05/pntcnv/H1BNF105S05.do"
     },
     {
       "id": "auto_bc_1",
@@ -250,7 +318,7 @@
       "category": "POINT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-11",
+      "endDate": "2027-01-12",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -267,7 +335,7 @@
       "category": "POINT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-11",
+      "endDate": "2027-01-12",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -284,7 +352,7 @@
       "category": "POINT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-11",
+      "endDate": "2027-01-12",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
