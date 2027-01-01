@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T13:07:52+09:00",
+  "updatedAt": "2027-01-01T13:26:36+09:00",
   "totalCount": 20,
   "sources": {
     "SHINHAN": "fallback (no static HTML event links)",
@@ -41,7 +41,7 @@
       "category": "TRAVEL",
       "rewardText": "해외 외화결제 혜택",
       "rewardValueKrw": 10000,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "외항사 공식홈페이지 외화 결제 또는 대상 숙박 플랫폼 외화 결제",
         "상세 조건·기간은 연결된 공식 이벤트 페이지에서 확인"
@@ -96,7 +96,7 @@
       "category": "DISCOUNT",
       "rewardText": "최대 5개월 무이자",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "건당 5만 원 이상 결제 건 적용",
         "할부개월수 변경 및 분할납부 전환 시 무이자 제외"
@@ -114,7 +114,7 @@
       "category": "CASHBACK",
       "rewardText": "카드사 필터 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "현대카드 공식 사이트 '캐시백' 검색 결과 페이지로 이동합니다"
       ],
@@ -131,7 +131,7 @@
       "category": "POINT",
       "rewardText": "M포인트 혜택 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "현대카드 공식 사이트 '포인트' 검색 결과 페이지로 이동합니다"
       ],
@@ -148,7 +148,7 @@
       "category": "DISCOUNT",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "삼성카드 앱 LINK 또는 공식 이벤트 목록에서 개별 응모"
       ],
@@ -165,7 +165,7 @@
       "category": "DISCOUNT",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "디지로카 앱 또는 공식 웹 이벤트 페이지에서 개별 확인"
       ],
@@ -182,7 +182,7 @@
       "category": "TRAVEL",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "하나페이 앱 또는 공식 웹 페이지에서 개별 확인"
       ],
@@ -199,7 +199,7 @@
       "category": "DISCOUNT",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "NH pay 앱 또는 공식 웹 페이지에서 개별 확인"
       ],
@@ -216,7 +216,7 @@
       "category": "RAFFLE",
       "rewardText": "공식 목록 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-30",
+      "endDate": "2027-01-31",
       "conditions": [
         "페이북 앱 마이태그 또는 공식 웹 페이지에서 개별 확인"
       ],
@@ -233,7 +233,7 @@
       "category": "DISCOUNT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -250,7 +250,7 @@
       "category": "DISCOUNT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -267,7 +267,7 @@
       "category": "DISCOUNT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -284,7 +284,7 @@
       "category": "DISCOUNT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -301,7 +301,7 @@
       "category": "POINT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -318,7 +318,7 @@
       "category": "POINT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -335,7 +335,7 @@
       "category": "POINT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
@@ -352,7 +352,7 @@
       "category": "POINT",
       "rewardText": "상세 확인",
       "rewardValueKrw": 0,
-      "endDate": "2027-01-14",
+      "endDate": "2027-01-15",
       "conditions": [
         "카드사 공식 상세 페이지에서 조건 및 마감일 확인"
       ],
